@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자위소방대 편성표</title>
+<meta name="claude:search" content="연도를 바꿀 수 있는 자위소방대 편성표 양식이다. 노란색 팀 이름 칸은 고정이고, 옆 칸에 담당 구역과 인원을 입력하면 합계가 자동으로 계산된다. A4 가로 용지에 맞춰 인쇄하거나 PDF로 저장할 수 있다. 소방 조직도, 편성표 서식, 게시용 안내판과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e7e1,#1d1e20);--ink:light-dark(#1b1b1b,#ececec);--bar:light-dark(#ffffff,#2a2b2e);--line:light-dark(#d4d1c8,#3a3b3f);--acc:#c8261e;--yel:#f2df48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar h1{font-size:18px;font-weight:900;margin:0;flex:1 1 auto;letter-spacing:-.01em}
+.bar h1 small{display:block;font-size:13px;font-weight:500;opacity:.65}
+.yr{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.yr button{width:44px;height:44px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.yr input{width:76px;height:44px;border:0;border-inline:1px solid var(--line);background:transparent;text-align:center;font-size:17px;font-weight:700}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+</style>
+<header class="bar"><div>
+  <h1>자위소방대 편성표<small>흰 칸을 눌러 내용과 인원을 입력해. 노란 칸은 고정이야.</small></h1>
+  <div class="yr" aria-label="연도">
+    <button id="yDown" type="button" aria-label="이전 연도">−</button>
+    <input id="year" inputmode="numeric" maxlength="4" aria-label="연도">
+    <button id="yUp" type="button" aria-label="다음 연도">+</button>
+  </div>
+  <button class="btn" id="reset" type="button">처음 내용으로</button>
+  <button class="btn" id="pdf" type="button" hidden>PDF 저장</button>
+  <button class="btn main" id="print" type="button">A4 인쇄</button>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 16px 48px}
+.sheet{position:relative;width:100%;aspect-ratio:297/210;background:#fff;color:#111;container-type:inline-size;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 40px rgba(0,0,0,.16);border-radius:2px;overflow:hidden}
+.sheet>*,#branch>*{position:absolute}
+#branch{inset:0}
+.frame{inset:2.2cqw;border:.12cqw solid #111;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:.45cqw;border:.05cqw solid #111}
+.box{background:var(--yel);border:.2cqw solid #111;display:flex;align-items:center;justify-content:center;font-weight:900;white-space:nowrap}
+.lbl{font-size:2.05cqw;letter-spacing:.55em;padding-left:.55em}
+.title{left:18cqw;width:64cqw;top:7.2cqw;height:8.6cqw;font-size:3.9cqw;letter-spacing:.1em;gap:1.4cqw;box-shadow:.45cqw .45cqw 0 #111}
+.title .y{position:static;display:flex;align-items:baseline;letter-spacing:0}
+.title .t{letter-spacing:.3em;padding-left:.15em}
+.ln{background:#111}
+.h{height:.16cqw}.v{width:.16cqw}
+.tbl{left:45.5cqw;width:48cqw;top:34.5cqw}
+.row{position:relative;display:grid;grid-template-columns:20.5cqw 15.5cqw 12cqw;height:4.5cqw;border:.2cqw solid #111;border-top-width:0}
+.row:first-child{border-top-width:.2cqw}
+.row>*{position:relative}
+.row .tm{background:var(--yel);border-right:.2cqw solid #111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.85cqw;letter-spacing:.5em;padding-left:.5em;white-space:nowrap}
+.row .ct{border-right:.2cqw solid #111;display:flex;align-items:center}
+.row .ct input,.row .ct span{width:100%;text-align:center;font-weight:700;font-size:1.55cqw;letter-spacing:-.02em}
+.row .nm{display:flex;align-items:center;justify-content:flex-end;gap:1.6cqw;padding-right:1.4cqw}
+.row .nm input,.row .nm span{position:static;width:5cqw;text-align:right;font-weight:900;font-size:1.75cqw}
+.row .nm b{position:static;font-weight:900;font-size:1.75cqw}
+.sheet input{border:0;background:transparent;padding:0;height:100%;color:#111;outline:none;border-radius:0}
+.sheet input::placeholder{color:#b5b5b5;font-weight:500}
+.ed{background:repeating-linear-gradient(90deg,#9db8e8 0 .4cqw,transparent .4cqw .7cqw) left calc(100% - .5cqw)/100% .1cqw no-repeat}
+.ed:hover{background-color:#f2f6fd}
+.ed:focus{background-color:#e7effc;box-shadow:inset 0 0 0 .15cqw #2f6fdb}
+.title .y input{width:11cqw;text-align:right;height:auto;font-weight:900;font-size:3.9cqw;background-position:left bottom}
+.pv{display:none}
+.sum{right:6.5cqw;top:62.4cqw;font-size:1.45cqw;font-weight:700;display:flex;gap:.8cqw;align-items:baseline}
+.sum strong{position:static;font-size:1.9cqw;font-weight:900;color:var(--acc)}
+.sum span{position:static}
+.note{font-size:13px;opacity:.65;margin:14px 2px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+/* 인쇄·캡처: 입력칸 대신 글자로 */
+.flat .sheet input{display:none}.flat .sheet .pv{display:block}
+.flat .title .y .pv{display:inline}
+.flat .sheet .ed{background:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar,.note,.toast{display:none!important}
+  main{padding:0;max-width:none;margin:0}
+  .sheet{width:297mm;height:210mm;aspect-ratio:auto;box-shadow:none;border-radius:0;break-inside:avoid}
+  .sheet input{display:none}.sheet .pv{display:block}.title .y .pv{display:inline}
+}
+</style>
+<main>
+  <div class="sheet" id="sheet">
+    <div class="frame"></div>
+
+    <div class="box title"><span class="y"><input class="ed" id="yearT" inputmode="numeric" maxlength="4" aria-label="편성표 연도"><span class="pv" id="yearP"></span>년</span><span class="t">자위소방대편성표</span></div>
+
+    <div class="box lbl" style="left:5cqw;width:24.5cqw;top:22.6cqw;height:5.2cqw">지휘조직</div>
+    <div class="box lbl" style="left:57cqw;width:22cqw;top:23.2cqw;height:5.2cqw">현장대응조직</div>
+    <div class="box lbl" style="left:5cqw;width:24.5cqw;top:34.5cqw;height:5.2cqw">지휘통제팀</div>
+
+    <div class="ln v" style="left:17.17cqw;top:27.8cqw;height:6.7cqw"></div>
+    <div class="ln h" style="left:17.17cqw;top:31.1cqw;width:50.9cqw"></div>
+    <div class="ln v" style="left:67.92cqw;top:28.4cqw;height:2.86cqw"></div>
+    <div id="branch"></div>
+
+    <div class="tbl" id="tbl"></div>
+    <div class="sum">총 인원 <strong id="total">0</strong><span>명</span></div>
+  </div>
+  <p class="note">입력한 내용은 이 브라우저에 자동 저장돼. 인쇄는 A4 가로 한 장에 맞춰 나와.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const TEAMS=['비상연락팀','초기소화팀','피난유도팀','방호안전팀','응급구조팀','응급구조팀'];
+const DEF={year:String(new Date().getFullYear()),rows:[
+  {c:'관리실',n:'3'},{c:'치과,성형,통증',n:'21'},{c:'한의원,비뇨기과',n:'13'},
+  {c:'피부과,에이스에셋',n:'20'},{c:'치과,약국,텔레콤',n:'11'},{c:'옴티멈존PC 카페',n:'7'}]};
+const KEY='jaui-sobangdae-v1';
+const $=i=>document.getElementById(i);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let st;
+
+function load(seed){
+  if(seed&&seed.rows)return seed;
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rows&&s.rows.length===TEAMS.length)return s}catch(e){}
+  return clone(DEF);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function build(){
+  const RH=4.5, top=34.5;
+  $('tbl').innerHTML=TEAMS.map((t,i)=>`<div class="row"><div class="tm">${t}</div><div class="ct"><input class="ed" id="c${i}" placeholder="내용 입력" aria-label="${t} 내용"><span class="pv" id="cp${i}"></span></div><div class="nm"><input class="ed" id="n${i}" inputmode="numeric" maxlength="4" placeholder="0" aria-label="${t} 인원"><span class="pv" id="np${i}"></span><b>명</b></div></div>`).join('');
+  const mid=i=>top+RH*i+RH/2;
+  const bx=39.4;
+  $('branch').innerHTML=`<div class="ln v" style="left:${bx}cqw;top:31.1cqw;height:${mid(TEAMS.length-1)-31.1+.16}cqw"></div>`+
+    TEAMS.map((t,i)=>`<div class="ln h" style="left:${bx}cqw;top:${mid(i)-.08}cqw;width:${45.5-bx}cqw"></div>`).join('');
+}
+
+function paint(){
+  $('year').value=st.year;$('yearT').value=st.year;$('yearP').textContent=st.year;
+  st.rows.forEach((r,i)=>{$('c'+i).value=r.c;$('n'+i).value=r.n;$('cp'+i).textContent=r.c;$('np'+i).textContent=r.n});
+  sum();
+}
+function sum(){$('total').textContent=st.rows.reduce((a,r)=>a+(parseInt(r.n,10)||0),0)}
+
+function setYear(v){
+  v=String(v).replace(/\D/g,'').slice(0,4);st.year=v;
+  if($('year').value!==v)$('year').value=v;
+  if($('yearT').value!==v)$('yearT').value=v;
+  $('yearP').textContent=v;commit();
+}
+function commit(){save();window.claude?.hot?.snapshot?.(()=>st)}
+
+function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms||3200)}
+
+function start(seed){
+  st=load(seed&&seed.rows?seed:null);
+  build();paint();
+  document.addEventListener('input',e=>{
+    const id=e.target.id;
+    if(id==='year'||id==='yearT'){setYear(e.target.value);return}
+    const m=/^([cn])(\d)$/.exec(id);if(!m)return;
+    const i=+m[2];let v=e.target.value;
+    if(m[1]==='n'){v=v.replace(/\D/g,'').slice(0,4);if(e.target.value!==v)e.target.value=v}
+    st.rows[i][m[1]]=v;$((m[1]==='c'?'cp':'np')+i).textContent=v;
+    if(m[1]==='n')sum();commit();
+  });
+  $('yUp').onclick=()=>setYear((parseInt(st.year,10)||new Date().getFullYear())+1);
+  $('yDown').onclick=()=>setYear((parseInt(st.year,10)||new Date().getFullYear())-1);
+  $('reset').onclick=()=>{
+    if($('reset').dataset.ask){st=clone(DEF);paint();commit();delete $('reset').dataset.ask;$('reset').textContent='처음 내용으로';toast('처음 내용으로 돌려놨어');return}
+    $('reset').dataset.ask=1;$('reset').textContent='한 번 더 누르면 초기화';
+    setTimeout(()=>{if($('reset').dataset.ask){delete $('reset').dataset.ask;$('reset').textContent='처음 내용으로'}},3500);
+  };
+  let printed=false;
+  addEventListener('beforeprint',()=>{printed=true});
+  $('print').onclick=()=>{
+    document.activeElement?.blur?.();printed=false;
+    try{window.print()}catch(e){}
+    setTimeout(()=>{if(!printed){if(dl){toast('이 화면에서는 인쇄 창이 막혀 있어서 A4 PDF로 만들어줄게. 받은 PDF를 열어서 인쇄하면 돼.',5200);makePdf()}else toast('이 화면에서는 인쇄 창이 막혀 있어. 링크를 브라우저 새 창에서 열고 인쇄해줘.',5200)}},700);
+  };
+  $('pdf').onclick=()=>makePdf();
+}
+
+let dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}if(dl)$('pdf').hidden=false})();
+
+async function makePdf(){
+  if(!dl||!window.html2canvas||!window.jspdf){toast('PDF를 만들 수 없는 화면이야. 브라우저에서 열어 인쇄해줘.');return}
+  const b1=$('pdf'),b2=$('print');b1.disabled=b2.disabled=true;
+  const sh=$('sheet'),keep=sh.style.width;
+  try{
+    await document.fonts?.ready;
+    document.body.classList.add('flat');sh.style.width='1400px';
+    const cv=await html2canvas(sh,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);
+    await dl.save({filename:`${st.year||''}년 자위소방대편성표.pdf`,data:pdf.output('blob')});
+    toast('PDF 저장 완료. 열어서 A4로 인쇄하면 돼.');
+  }catch(e){
+    const c=e&&e.code;
+    toast(c==='declined'?'저장을 취소했어.':c==='rate_limited'?'잠깐 뒤에 다시 눌러줘.':'PDF 저장이 안 됐어. 다시 해줘.');
+  }finally{
+    document.body.classList.remove('flat');sh.style.width=keep;b1.disabled=b2.disabled=false;
+  }
+}
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
